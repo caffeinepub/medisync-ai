@@ -1,0 +1,25 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-03-01T10:11:27.830Z",
+  "summary": "The diff addresses REQ-1 and REQ-3 via frontend changes in App.tsx and useQueries.ts (localStorage-based profile lookup with proper loading/isFetched guards), but REQ-2 (backend reliability fix) is not meaningfully addressed — the backend/main.mo diff is truncated and shows no clear changes to the profile lookup logic.",
+  "missing_requirements": [
+    {
+      "id": "REQ-2",
+      "requirement": "Ensure the backend profile lookup by phone number returns the correct existing profile reliably.",
+      "reason": "The diff shows backend/main.mo was modified, but the truncated content only shows data structure definitions and storage declarations — no changes to profile lookup query functions are visible. The frontend solution bypasses the backend entirely by using localStorage, which sidesteps rather than fixes the backend lookup reliability. There is no evidence of a backend fix ensuring getCallerUserProfile or a phone-number-keyed lookup returns correct profiles reliably.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    }
+  ],
+  "hallucinated_features": [],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "project_state.json"
+  ]
+}

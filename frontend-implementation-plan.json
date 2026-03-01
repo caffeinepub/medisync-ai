@@ -1,0 +1,45 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fix login blocked by 'profile is being setup' state",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Fix the login flow so users with existing profiles are not stuck on the 'profile is being setup' screen after entering their mobile number",
+      "acceptanceCriteria": [
+        "A user who has previously registered can enter their mobile number and reach the home/dashboard screen without seeing 'profile is being setup'.",
+        "The ProfileSetupModal is shown only when no profile exists for the given phone number.",
+        "If the profile query returns a valid profile, the modal is not rendered and the user proceeds normally.",
+        "Loading/pending states are handled gracefully so the app does not prematurely show the setup modal before the profile query resolves."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Fix the condition that determines when ProfileSetupModal is shown. Change the logic to only show the modal when: (1) the user is authenticated (has mobile token in sessionStorage), (2) the profile query has fully resolved (not loading and isFetched is true), and (3) the profile query definitively returned null. The current implementation may be checking the profile state before the query completes, causing it to show the modal prematurely. Update the condition to be: `showProfileSetup = isAuthenticated && !profileLoading && profileIsFetched && userProfile === null`. Ensure the profile query dependency on the actor is properly handled so the modal never flashes before authentication completes."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Review and fix the useGetCallerUserProfile hook to prevent premature 'profile is being setup' state. Ensure the hook returns a proper loading state that accounts for the actor dependency. The hook must expose an `isFetched` property that is only true after the actor is ready and the query has completed. Follow the authorization component's pattern: return `{ ...query, isLoading: actorFetching || query.isLoading, isFetched: !!actor && query.isFetched }` so that consuming components can distinguish between 'actor not ready', 'query loading', and 'query completed with null'. This prevents the ProfileSetupModal from appearing while the actor is still initializing or the query is in flight."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Fix the 'profile is being setup' UI state in App.tsx so it does not block authenticated users by properly handling query loading states",
+      "acceptanceCriteria": [
+        "While the profile query is loading, a neutral loading indicator is shown rather than the 'profile is being setup' modal.",
+        "Only after the query resolves with no profile does the ProfileSetupModal appear.",
+        "Users with existing profiles never see the ProfileSetupModal after login."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Add a neutral loading state UI (e.g., a spinner or skeleton) that displays while the profile query is loading. Only show the ProfileSetupModal when the query has definitively resolved with null. The loading indicator should be shown when `isAuthenticated && (profileLoading || !profileIsFetched)`. This ensures users see a loading state rather than being incorrectly gated by the setup modal before the query completes. Once the query resolves, if a profile exists, proceed to render the RouterProvider normally; if null is returned, then and only then show the ProfileSetupModal."
+        }
+      ]
+    }
+  ]
+}

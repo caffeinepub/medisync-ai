@@ -1,0 +1,76 @@
+{
+  "kind": "build_request",
+  "title": "Fix login blocked by 'profile is being setup' state",
+  "projectName": "MediSync AI",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Fix the login flow so that users who have already registered a profile are not stuck on the 'profile is being setup' screen. After entering their mobile number on LoginPage, the app must correctly detect whether a profile already exists for that phone number and, if so, route the user directly to the authenticated home screen without showing the ProfileSetupModal.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "it shows profile is being setup and not able to login into the screen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A user who has previously registered can enter their mobile number and reach the home/dashboard screen without seeing 'profile is being setup'.",
+        "The ProfileSetupModal is shown only when no profile exists for the given phone number.",
+        "If the profile query returns a valid profile, the modal is not rendered and the user proceeds normally.",
+        "Loading/pending states are handled gracefully so the app does not prematurely show the setup modal before the profile query resolves."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Ensure the backend profile lookup by phone number returns the correct existing profile reliably. The query used by the frontend (e.g., getCallerUserProfile or equivalent phone-number-keyed lookup) must return the profile when one exists for the stored mobile number, and return a null/empty variant only when no profile has ever been created for that number.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "it shows profile is being setup and not able to login into the screen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Calling the profile lookup with a phone number that has a registered profile returns that profile, not null or an empty variant.",
+        "Calling the profile lookup with an unregistered phone number returns null/empty variant as expected.",
+        "No race condition or migration artefact causes an existing profile to appear missing."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Fix the 'profile is being setup' UI state in App.tsx so it does not block authenticated users. The condition that triggers the ProfileSetupModal must only evaluate to true when the profile query has fully resolved and definitively returned no profile — not while the query is still loading or in an indeterminate state.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "shows profile is being setup and not able to login into the screen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "While the profile query is loading, a neutral loading indicator is shown rather than the 'profile is being setup' modal.",
+        "Only after the query resolves with no profile does the ProfileSetupModal appear.",
+        "Users with existing profiles never see the ProfileSetupModal after login."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not change frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or any paths under frontend/src/components/ui.",
+    "Phone number stored in sessionStorage remains the primary user identifier — do not switch to Principal-based lookups."
+  ],
+  "nonGoals": [
+    "Adding new profile fields or changing the profile registration form.",
+    "Changing the authentication mechanism (mobile number login stays as-is).",
+    "Any changes to unrelated pages or features."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

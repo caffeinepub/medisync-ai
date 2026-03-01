@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Project involves a login flow with profile registration. Currently experiencing an issue where users see 'profile is being setup' and cannot complete login.",
+  "architectural_notes": [],
+  "known_issues": [
+    "Login blocked by 'profile is being setup' state — users cannot get past this screen after mobile number login"
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-fix-the-login-flow-so-that-users-who-have-already-registered-a-profile-are-not-stuck-on-the-profile-is-being-setup-screen-after-entering-their-mobile-number-on-loginpage-the-app-must-correctly-detect-whether-a-profile-already-exists-for-that-phone-number-and-if-so-route-the-user-directly-to-the-authenticated-home-screen-without-showing-the-profilesetupmodal",
+      "title": "Fix the login flow so that users who have already registered a profile are not stuck on the 'profile is being setup' screen. After entering their mobile number on LoginPage, the app must correctly detect whether a profile already exists for that phone number and, if so, route the user directly to the authenticated home screen without showing the ProfileSetupModal.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-profile-is-being-setup-ui-state-in-app-tsx-so-it-does-not-block-authenticated-users-the-condition-that-triggers-the-profilesetupmodal-must-only-evaluate-to-true-when-the-profile-query-has-fully-resolved-and-definitively-returned-no-profile-not-while-the-query-is-still-loading-or-in-an-indeterminate-state",
+      "title": "Fix the 'profile is being setup' UI state in App.tsx so it does not block authenticated users. The condition that triggers the ProfileSetupModal must only evaluate to true when the profile query has fully resolved and definitively returned no profile — not while the query is still loading or in an indeterminate state.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-2",
+      "summary": "Ensure the backend profile lookup by phone number returns the correct existing profile reliably. The query used by the frontend (e.g., getCallerUserProfile or equivalent phone-number-keyed lookup) must return the profile when one exists for the stored mobile number, and return a null/empty variant only when no profile has ever been created for that number.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "MediSync AI",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

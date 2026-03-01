@@ -1,0 +1,46 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-fix-the-login-flow-so-that-users-who-have-already-registered-a-profile-are-not-stuck-on-the-profile-is-being-setup-screen-after-entering-their-mobile-number-on-loginpage-the-app-must-correctly-detect-whether-a-profile-already-exists-for-that-phone-number-and-if-so-route-the-user-directly-to-the-authenticated-home-screen-without-showing-the-profilesetupmodal",
+      "featureTitle": "Fix the login flow so that users who have already registered a profile are not stuck on the 'profile is being setup' screen. After entering their mobile number on LoginPage, the app must correctly detect whether a profile already exists for that phone number and, if so, route the user directly to the authenticated home screen without showing the ProfileSetupModal.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/hooks/useQueries.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-the-profile-is-being-setup-ui-state-in-app-tsx-so-it-does-not-block-authenticated-users-the-condition-that-triggers-the-profilesetupmodal-must-only-evaluate-to-true-when-the-profile-query-has-fully-resolved-and-definitively-returned-no-profile-not-while-the-query-is-still-loading-or-in-an-indeterminate-state",
+      "featureTitle": "Fix the 'profile is being setup' UI state in App.tsx so it does not block authenticated users. The condition that triggers the ProfileSetupModal must only evaluate to true when the profile query has fully resolved and definitively returned no profile — not while the query is still loading or in an indeterminate state.",
+      "files": [
+        "frontend/src/App.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
